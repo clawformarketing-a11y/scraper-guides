@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://clawformarketing-a11y.github.io/scraper-guides/sitemap.xml
