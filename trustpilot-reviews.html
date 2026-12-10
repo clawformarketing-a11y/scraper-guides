@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trustpilot reviews scraper: export to CSV or JSON without an API key</title>
+<meta name="description" content="Export Trustpilot reviews to CSV or JSON: star rating, full text, dates, language, verified status, reviewer country and company replies. Runnable example, $1 per 1,000 reviews.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<nav><a href="index.html">Scraper guides</a></nav>
+<h1>Trustpilot reviews to CSV or JSON</h1>
+<p>Trustpilot has no public reviews API for third parties, and the pages are behind a bot check. This Actor loads the company review pages in a real browser with a residential IP and returns one row per review, replies included.</p>
+<a class="cta" href="https://apify.com/peachy_slipper_1hc/trustpilot-reviews">Open the Trustpilot scraper on Apify</a>
+
+<h2>Run it from Python</h2>
+<pre><code>import os, requests
+
+resp = requests.post(
+    "https://api.apify.com/v2/acts/9BOZDRwlAP1VpLPOb/run-sync-get-dataset-items",
+    params={"token": os.environ["APIFY_TOKEN"]},
+    json={
+        "companies": ["apple.com", "https://www.trustpilot.com/review/www.etsy.com"],
+        "maxReviews": 200,
+        "stars": [],
+        "sort": "recency",
+        "allLanguages": True,
+    },
+    timeout=1200,
+)
+rows = resp.json()
+print(len(rows), "reviews")
+print(rows[0]["rating"], rows[0]["title"])</code></pre>
+<p class="muted">You can pass a company page URL or just the domain; both work.</p>
+
+<h2>Input</h2>
+<table>
+<tr><th>Field</th><th>What it does</th><th>Default</th></tr>
+<tr><td><code>companies</code></td><td>Trustpilot company pages or bare domains.</td><td><code>["https://www.trustpilot.com/review/www.apple.com"]</code></td></tr>
+<tr><td><code>maxReviews</code></td><td>Reviews per company (20 shown per page).</td><td>20</td></tr>
+<tr><td><code>stars</code></td><td>Keep only these ratings, e.g. 1 and 2 for complaints.</td><td>all</td></tr>
+<tr><td><code>sort</code></td><td><code>recency</code> or <code>relevance</code>.</td><td>recency</td></tr>
+<tr><td><code>allLanguages</code></td><td>Include non-English reviews.</td><td>true</td></tr>
+</table>
+
+<h2>Output fields</h2>
+<table>
+<tr><th>Field</th><th>Example</th></tr>
+<tr><td><code>companyName</code>, <code>reviewUrl</code></td><td>company and permalink to the review</td></tr>
+<tr><td><code>rating</code>, <code>title</code>, <code>text</code></td><td>1–5, headline, full review body</td></tr>
+<tr><td><code>date</code>, <code>experienceDate</code></td><td>when it was posted, when the experience happened</td></tr>
+<tr><td><code>language</code>, <code>verified</code></td><td>en, true/false</td></tr>
+<tr><td><code>reviewerName</code>, <code>reviewerCountry</code></td><td>display name and country</td></tr>
+<tr><td><code>companyReply</code>, <code>companyReplyDate</code></td><td>public reply text and date if present</td></tr>
+</table>
+
+<h2>What it costs</h2>
+<p>$1 per 1,000 reviews returned. Pulling 5,000 reviews across a dozen companies is about $5 of results plus browser and proxy time.</p>
+
+<h2>Small print worth knowing</h2>
+<ul>
+<li><strong>Review counts are capped by Trustpilot.</strong> Very old reviews can be unreachable through the public pages; the Actor reports what it can paginate.</li>
+<li><strong>Star filter changes what you get.</strong> Filtering to 1 and 2 stars is the cheapest way to build a complaint dataset.</li>
+<li><strong>Language.</strong> Leave <code>allLanguages</code> on unless you specifically want English only.</li>
+</ul>
+
+<footer><p>Unofficial tool. Scrape public data only, and follow Trustpilot's terms and your local law.</p></footer>
+</main>
+</body>
+</html>

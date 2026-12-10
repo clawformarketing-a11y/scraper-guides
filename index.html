@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scraper guides: Lazada, Tokopedia, Coles and Trustpilot data to CSV</title>
+<meta name="description" content="Practical guides for getting product and review data out of Lazada, Tokopedia, Coles and Trustpilot into CSV or JSON, with runnable code and real field lists.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Scraper guides</h1>
+<p class="muted">Short, runnable guides for pulling public product and review data into CSV or JSON. Every example uses a maintained Actor on Apify, so there is no browser automation to babysit and no proxy setup on your side.</p>
+
+<h2>Guides</h2>
+<ul>
+  <li><a href="lazada-product-data.html">Lazada product and price data to CSV (SG, MY, PH, TH, VN, ID)</a><br><span class="muted">Search terms or keyword lists in, one row per product out: price, discount, rating, reviews, seller, location.</span></li>
+  <li><a href="tokopedia-product-data.html">Tokopedia product data to CSV</a><br><span class="muted">Indonesian marketplace listings with sold counts, shop name and shop city.</span></li>
+  <li><a href="coles-specials.html">Coles product and specials data to CSV</a><br><span class="muted">Australian supermarket prices, was-price, unit price, stock status and promotions.</span></li>
+  <li><a href="trustpilot-reviews.html">Trustpilot reviews to CSV or JSON (no API key)</a><br><span class="muted">Star rating, full text, dates, reviewer country, verified flag and company replies.</span></li>
+</ul>
+
+<h2>Why these guides exist</h2>
+<p>Most scraping tutorials leave out the parts that actually break in production: the bot check, the proxy, the field that is sometimes a string and sometimes a number, the CSV export. Each guide below lists the exact input fields, the exact output fields, and a single call that returns rows.</p>
+
+<h2>Cost and limits</h2>
+<p>All Actors are pay-per-result: you are charged per product or per review returned, not per minute of compute. Residential proxy traffic is billed separately by Apify. Typical cost for a few thousand rows is cents to a couple of dollars; nothing runs until you start it.</p>
+
+<footer>
+<p>Unofficial tools. Scrape public data only, respect the target site's terms and your local law.</p>
+</footer>
+</main>
+</body>
+</html>

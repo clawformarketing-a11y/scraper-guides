@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coles scraper: product, price and specials data to CSV</title>
+<meta name="description" content="Export Coles supermarket products to CSV or JSON: price, was-price, unit price, specials, stock status. Runnable Python example, full field list, $1 per 1,000 products.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<nav><a href="index.html">Scraper guides</a></nav>
+<h1>Coles product and specials data to CSV</h1>
+<p>Coles blocks datacenter IPs and geo-gates its catalogue, so price checks from outside Australia are unreliable. This Actor uses an Australian residential IP, accepts search terms or category/specials links, and returns one row per product with the was-price and unit price preserved.</p>
+<a class="cta" href="https://apify.com/peachy_slipper_1hc/coles-product-scraper">Open the Coles scraper on Apify</a>
+
+<h2>Run it from Python</h2>
+<pre><code>import os, requests
+
+resp = requests.post(
+    "https://api.apify.com/v2/acts/MHgC3ol20Eir11unM/run-sync-get-dataset-items",
+    params={"token": os.environ["APIFY_TOKEN"]},
+    json={
+        "startUrls": ["https://www.coles.com.au/on-special"],
+        "maxItems": 500,
+        "onlySpecials": True,
+        "skipSponsored": True,
+    },
+    timeout=1200,
+)
+rows = resp.json()
+print(len(rows), "products on special")
+print(rows[0]["name"], rows[0]["price"], rows[0]["wasPrice"])</code></pre>
+
+<h2>Input</h2>
+<table>
+<tr><th>Field</th><th>What it does</th><th>Default</th></tr>
+<tr><td><code>searchTerms</code></td><td>Keywords to search on coles.com.au.</td><td><code>["milk"]</code></td></tr>
+<tr><td><code>startUrls</code></td><td>Optional category, specials or search links.</td><td>none</td></tr>
+<tr><td><code>maxItems</code></td><td>Products per term or link (48 per page).</td><td>96</td></tr>
+<tr><td><code>onlySpecials</code></td><td>Keep only rows with a was-price or promotion.</td><td>false</td></tr>
+<tr><td><code>skipSponsored</code></td><td>Drop paid placements.</td><td>false</td></tr>
+</table>
+
+<h2>Output fields</h2>
+<table>
+<tr><th>Field</th><th>Example</th></tr>
+<tr><td><code>name</code>, <code>size</code>, <code>url</code>, <code>image</code></td><td>title, pack size, product URL, image URL</td></tr>
+<tr><td><code>price</code>, <code>wasPrice</code>, <code>comparablePrice</code></td><td>4.50, 6.00, 0.45 per 100g</td></tr>
+<tr><td><code>isSpecial</code>, <code>offerDescription</code></td><td>true, "Save $1.50"</td></tr>
+<tr><td><code>available</code>, <code>category</code>, <code>rank</code></td><td>stock flag, browse category, position in result</td></tr>
+</table>
+
+<h2>What it costs</h2>
+<p>$1 per 1,000 products returned. A full specials crawl of several thousand rows is a few dollars of results plus proxy traffic, which Apify bills separately.</p>
+
+<h2>Common problems</h2>
+<ul>
+<li><strong>Prices look wrong or empty.</strong> Keep Australian residential proxies; datacenter IPs get a stripped catalogue.</li>
+<li><strong>Duplicate rows.</strong> The same product can appear under a category link and a search term; dedupe on the product URL.</li>
+<li><strong>Comparable price is text.</strong> Parse <code>comparablePrice</code> and its unit separately when comparing across pack sizes.</li>
+</ul>
+
+<footer><p>Unofficial tool. Scrape public data only, and follow Coles' terms and your local law.</p></footer>
+</main>
+</body>
+</html>

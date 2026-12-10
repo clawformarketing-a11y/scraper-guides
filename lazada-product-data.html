@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lazada scraper: export product and price data to CSV (SG, MY, PH, TH, VN, ID)</title>
+<meta name="description" content="How to get Lazada search results into CSV or JSON: price, discount, rating, review count, seller, location. Runnable Python example, full field list, real cost per 1,000 products.">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Lazada scraper: export product and price data to CSV","about":"Lazada product data scraping"}</script>
+</head>
+<body>
+<main>
+<nav><a href="index.html">Scraper guides</a></nav>
+<h1>Lazada product and price data to CSV</h1>
+<p>Lazada search results are rendered client-side and rate-limited, which is why a plain <code>requests.get</code> returns a bot-check page. The maintained Actor below does the same search you would do in a browser, across the six Lazada storefronts, and returns one row per product.</p>
+<a class="cta" href="https://apify.com/peachy_slipper_1hc/lazada-product-search">Open the Lazada scraper on Apify</a>
+
+<h2>Run it from Python</h2>
+<pre><code>import os, requests
+
+resp = requests.post(
+    "https://api.apify.com/v2/acts/tOfVuSEfEg9XWpcv3/run-sync-get-dataset-items",
+    params={"token": os.environ["APIFY_TOKEN"]},
+    json={
+        "searchTerms": ["phone case", "power bank"],
+        "country": "SG",
+        "maxItems": 120,
+        "sort": "popularity",
+    },
+    timeout=900,
+)
+rows = resp.json()
+print(len(rows), "products")
+print(rows[0])</code></pre>
+<p class="muted">Same call in shell: <code>curl -X POST "https://api.apify.com/v2/acts/tOfVuSEfEg9XWpcv3/run-sync-get-dataset-items?token=$APIFY_TOKEN" -H 'Content-Type: application/json' -d '{"searchTerms":["phone case"],"country":"SG","maxItems":40}'</code></p>
+
+<h2>Input</h2>
+<table>
+<tr><th>Field</th><th>What it does</th><th>Default</th></tr>
+<tr><td><code>searchTerms</code></td><td>Keywords to search, one or many.</td><td><code>["phone case"]</code></td></tr>
+<tr><td><code>country</code></td><td>Which storefront: SG, MY, PH, TH, VN, ID.</td><td>SG</td></tr>
+<tr><td><code>maxItems</code></td><td>Products per search term (Lazada shows 40 per page).</td><td>40</td></tr>
+<tr><td><code>sort</code></td><td><code>popularity</code>, <code>priceasc</code>, <code>pricedesc</code>.</td><td>popularity</td></tr>
+<tr><td><code>proxyConfiguration</code></td><td>Residential Apify Proxy by default; the IP rotates when a bot check appears.</td><td>RESIDENTIAL</td></tr>
+</table>
+
+<h2>Output fields</h2>
+<table>
+<tr><th>Field</th><th>Example</th></tr>
+<tr><td><code>name</code>, <code>url</code>, <code>image</code></td><td>product title, canonical product URL, main image URL</td></tr>
+<tr><td><code>price</code>, <code>originalPrice</code>, <code>currency</code>, <code>discount</code></td><td>12.9, 19.9, SGD, "35%"</td></tr>
+<tr><td><code>rating</code>, <code>reviewCount</code>, <code>itemSoldCntShow</code></td><td>4.6, 218, "1.2k sold"</td></tr>
+<tr><td><code>sellerName</code>, <code>sellerId</code>, <code>location</code></td><td>seller identity and ship-from location</td></tr>
+<tr><td><code>country</code>, <code>searchTerm</code>, <code>rank</code></td><td>provenance: which storefront, which query, which position</td></tr>
+<tr><td><code>isLazMall</code>, <code>inStock</code>, <code>isSponsored</code></td><td>badges and stock status as shown on the page</td></tr>
+</table>
+
+<h2>Get CSV instead of JSON</h2>
+<p>Run the Actor, then fetch the finished dataset with <code>?format=csv</code>:</p>
+<pre><code>GET https://api.apify.com/v2/datasets/&lt;datasetId&gt;/items?format=csv&amp;token=$APIFY_TOKEN</code></pre>
+
+<h2>What it costs</h2>
+<p>$3 per 1,000 products returned, charged only for rows actually produced. Residential proxy traffic is billed separately by Apify and is usually a fraction of the result cost for search pages. A 1,000-product price survey across two storefronts works out to a few cents of proxy plus $3 of results.</p>
+
+<h2>Common problems</h2>
+<ul>
+<li><strong>Bot check / empty results.</strong> Almost always datacenter IPs. Keep the default residential proxy group; the Actor rotates the session automatically.</li>
+<li><strong>Fewer rows than asked.</strong> Lazada stops returning results past a few thousand per query; split long keyword lists into several searches.</li>
+<li><strong>Sponsored rows mixed in.</strong> Filter on <code>isSponsored</code> if you need organic ranking only.</li>
+<li><strong>Prices differ between runs.</strong> Lazada personalises by IP region and shows flash sales; the Actor reports what the page shows at run time.</li>
+</ul>
+
+<footer><p>Unofficial tool. Scrape public data only, and follow Lazada's terms and your local law.</p></footer>
+</main>
+</body>
+</html>

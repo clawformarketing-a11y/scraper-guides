@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tokopedia scraper: product data to CSV (Indonesia)</title>
+<meta name="description" content="Export Tokopedia search results to CSV or JSON: price, discount, rating, sold count, shop name and shop city. Runnable Python example, full field list, $2 per 1,000 products.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<nav><a href="index.html">Scraper guides</a></nav>
+<h1>Tokopedia product data to CSV</h1>
+<p>Tokopedia is an Indonesian storefront with Indonesian-IP expectations: from an overseas datacenter the search API answers with empty shelves or a challenge page. This Actor runs the search with an Indonesian residential IP by default and returns one row per product, including sold counts and the shop's city.</p>
+<a class="cta" href="https://apify.com/peachy_slipper_1hc/tokopedia-product-search">Open the Tokopedia scraper on Apify</a>
+
+<h2>Run it from Python</h2>
+<pre><code>import os, requests
+
+resp = requests.post(
+    "https://api.apify.com/v2/acts/pWSPzQXBeEVTCg88R/run-sync-get-dataset-items",
+    params={"token": os.environ["APIFY_TOKEN"]},
+    json={
+        "searchTerms": ["casing hp", "sepatu running"],
+        "maxItems": 120,
+        "sort": "reviews",
+    },
+    timeout=900,
+)
+rows = resp.json()
+for r in rows[:3]:
+    print(r["name"], r["price"], r["shopCity"], r["soldCount"])</code></pre>
+
+<h2>Input</h2>
+<table>
+<tr><th>Field</th><th>What it does</th><th>Default</th></tr>
+<tr><td><code>searchTerms</code></td><td>Keywords to search on Tokopedia.</td><td><code>["casing hp"]</code></td></tr>
+<tr><td><code>maxItems</code></td><td>Products per search term (60 per page).</td><td>60</td></tr>
+<tr><td><code>sort</code></td><td><code>relevance</code>, <code>reviews</code>, <code>newest</code>, <code>price_asc</code>, <code>price_desc</code>.</td><td>relevance</td></tr>
+<tr><td><code>proxyConfiguration</code></td><td>Indonesian residential proxy by default; the IP changes when a request fails.</td><td>RESIDENTIAL, ID</td></tr>
+</table>
+
+<h2>Output fields</h2>
+<table>
+<tr><th>Field</th><th>Example</th></tr>
+<tr><td><code>name</code>, <code>url</code>, <code>image</code></td><td>product title, URL, image URL</td></tr>
+<tr><td><code>price</code>, <code>originalPrice</code>, <code>discountPercent</code></td><td>89.000, 120.000, 26</td></tr>
+<tr><td><code>rating</code>, <code>soldCount</code></td><td>4.8, 1200</td></tr>
+<tr><td><code>shopName</code>, <code>shopCity</code></td><td>seller identity and location</td></tr>
+<tr><td><code>category</code>, <code>searchTerm</code>, <code>rank</code></td><td>browse category and position for the query</td></tr>
+</table>
+
+<h2>CSV</h2>
+<p>After a run: <code>GET https://api.apify.com/v2/datasets/&lt;datasetId&gt;/items?format=csv&amp;token=$APIFY_TOKEN</code></p>
+
+<h2>What it costs</h2>
+<p>$2 per 1,000 products returned, charged only on produced rows. Proxy traffic is billed separately by Apify. A 600-product survey (ten keywords, one page each) costs about $1.20 in results.</p>
+
+<h2>Common problems</h2>
+<ul>
+<li><strong>Empty results from a non-Indonesian IP.</strong> Keep the default <code>apifyProxyCountry: ID</code>.</li>
+<li><strong>Prices as strings.</strong> Indonesian listings use dots as thousand separators; parse with the locale in mind.</li>
+<li><strong>Sold counts missing for new listings.</strong> Tokopedia hides the counter until a product has sales.</li>
+</ul>
+
+<footer><p>Unofficial tool. Scrape public data only, and follow Tokopedia's terms and your local law.</p></footer>
+</main>
+</body>
+</html>
